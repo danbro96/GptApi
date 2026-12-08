@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "GptApi",
     "description": "Self-hosted, OpenAI-compatible LLM API powered by llama.cpp. Drop-in replacement for `api.openai.com/v1/*` for any client that supports a configurable base URL. Authenticate with your key in the `X-API-Key` header.",
@@ -96,7 +96,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatCompletionResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -179,7 +186,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Bad Request",
@@ -425,6 +439,31 @@
   },
   "components": {
     "schemas": {
+      "ChatCompletionChoice": {
+        "required": [
+          "message"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "message": {
+            "$ref": "#/components/schemas/ChatMessage"
+          },
+          "finish_reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ChatCompletionRequest": {
         "required": [
           "model",
@@ -517,6 +556,78 @@
           }
         }
       },
+      "ChatCompletionResponse": {
+        "required": [
+          "id",
+          "model",
+          "choices"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "model": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChatCompletionChoice"
+            }
+          },
+          "usage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatCompletionUsage"
+              }
+            ]
+          }
+        }
+      },
+      "ChatCompletionUsage": {
+        "type": "object",
+        "properties": {
+          "prompt_tokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "completion_tokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "total_tokens": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "ChatMessage": {
         "required": [
           "role",
@@ -532,6 +643,31 @@
             "$ref": "#/components/schemas/JsonElement"
           },
           "name": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "CompletionChoice": {
+        "required": [
+          "text"
+        ],
+        "type": "object",
+        "properties": {
+          "index": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "text": {
+            "type": "string"
+          },
+          "finish_reason": {
             "type": [
               "null",
               "string"
@@ -606,6 +742,49 @@
             "type": [
               "null",
               "string"
+            ]
+          }
+        }
+      },
+      "CompletionResponse": {
+        "required": [
+          "id",
+          "model",
+          "choices"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "object": {
+            "type": "string"
+          },
+          "created": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "model": {
+            "type": "string"
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompletionChoice"
+            }
+          },
+          "usage": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ChatCompletionUsage"
+              }
             ]
           }
         }
@@ -904,9 +1083,6 @@
   },
   "tags": [
     {
-      "name": "Models"
-    },
-    {
       "name": "Chat"
     },
     {
@@ -914,6 +1090,9 @@
     },
     {
       "name": "Embeddings"
+    },
+    {
+      "name": "Models"
     },
     {
       "name": "Rerank"

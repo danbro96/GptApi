@@ -4,7 +4,7 @@ Self-hosted, OpenAI-compatible LLM API powered by [llama.cpp](https://github.com
 Drop-in replacement for `https://api.openai.com/v1/*` for any client that supports a
 configurable base URL.
 
-A thin .NET 10 minimal-API **gateway** (`gpt-api`) handles auth, rate limiting, OpenAPI docs,
+A thin .NET 11 minimal-API **gateway** (`gpt-api`) handles auth, rate limiting, OpenAPI docs,
 OpenTelemetry, and **per-model routing**: each request's `model` is dispatched to one of several
 [`llama-swap`](https://github.com/mostlygeek/llama-swap) workers, with an optional fallback used
 only when the primary worker is unreachable. Backends and routes are config (see
@@ -136,7 +136,7 @@ and point each worker at its `deploy/llama-swap*.yaml` model roster.
 
 ## Conventions
 
-- `net10.0`
+- `net11.0`
 - `sealed class` DTOs with `public required T Name { get; set; }` (not positional records)
 - `TypedResults` everywhere it's possible — endpoints return `Results<Ok<T>, ProblemHttpResult, …>` unions
 - OpenAPI + Scalar UI baked in
