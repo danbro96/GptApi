@@ -2,7 +2,7 @@
   "openapi": "3.2.0",
   "info": {
     "title": "GptApi",
-    "description": "Self-hosted, OpenAI-compatible LLM API powered by llama.cpp. Drop-in replacement for `api.openai.com/v1/*` for any client that supports a configurable base URL. Authenticate with your key in the `X-API-Key` header.",
+    "description": "Self-hosted, OpenAI-compatible LLM API powered by llama.cpp. Drop-in replacement for `api.openai.com/v1/*` for any client that supports a configurable base URL.",
     "version": "v1"
   },
   "paths": {
@@ -69,9 +69,6 @@
         "security": [
           {
             "Bearer": [ ]
-          },
-          {
-            "ApiKey": [ ]
           }
         ]
       }
@@ -159,9 +156,6 @@
         "security": [
           {
             "Bearer": [ ]
-          },
-          {
-            "ApiKey": [ ]
           }
         ]
       }
@@ -249,9 +243,6 @@
         "security": [
           {
             "Bearer": [ ]
-          },
-          {
-            "ApiKey": [ ]
           }
         ]
       }
@@ -339,9 +330,6 @@
         "security": [
           {
             "Bearer": [ ]
-          },
-          {
-            "ApiKey": [ ]
           }
         ]
       }
@@ -429,9 +417,6 @@
         "security": [
           {
             "Bearer": [ ]
-          },
-          {
-            "ApiKey": [ ]
           }
         ]
       }
@@ -1070,14 +1055,9 @@
     "securitySchemes": {
       "Bearer": {
         "type": "http",
-        "description": "Bearer token. Send `Authorization: Bearer <key>`. Standard for OpenAI-compatible clients.",
-        "scheme": "bearer"
-      },
-      "ApiKey": {
-        "type": "apiKey",
-        "description": "API key. Send in the X-API-Key header. Used by KokoroApi/FlorenceApi-style internal callers.",
-        "name": "X-API-Key",
-        "in": "header"
+        "description": "Send `Authorization: Bearer <token>`: an Authentik client-credentials token for Lupira services, or an API key for third-party OpenAI-compatible clients.",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   },

@@ -32,23 +32,25 @@ A `model` with no configured route goes to the default backend (an always-on one
 | `GET` | `/livez` | anonymous | Liveness; process up (no dependency check). |
 | `GET` | `/readyz` | anonymous | Readiness; pings the always-on default (NAS) backend. Used by the container healthcheck. |
 | `GET` | `/depz` | `X-Probe-Key` | Non-gating dependency report (one edge per llama-swap backend); off unless `Depz__ProbeKey` is set. |
-| `GET` | `/v1/models` | api-key | Lists the configured models — union across all backends, 60 s cache. |
-| `POST` | `/v1/chat/completions` | api-key | Chat completion. Set `stream: true` for SSE. |
-| `POST` | `/v1/completions` | api-key | Legacy text completion. Same `stream` semantics. |
-| `POST` | `/v1/embeddings` | api-key | Embeddings (routed to the embedding backend). Not streamed. |
+| `GET` | `/v1/models` | bearer | Lists the configured models — union across all backends, 60 s cache. |
+| `POST` | `/v1/chat/completions` | bearer | Chat completion. Set `stream: true` for SSE. |
+| `POST` | `/v1/completions` | bearer | Legacy text completion. Same `stream` semantics. |
+| `POST` | `/v1/embeddings` | bearer | Embeddings (routed to the embedding backend). Not streamed. |
 | `GET` | `/openapi/v1.json` | anonymous | OpenAPI 3 schema. |
 | `GET` | `/scalar/v1` | anonymous | Interactive [Scalar](https://scalar.com/) docs. |
 
 ## Auth
 
-Three accepted forms, matched in constant time:
+Every `/v1` call sends `Authorization: Bearer <token>`:
 
-- `Authorization: Bearer <key>` — what every OpenAI-compat client sends.
-- `X-API-Key: <key>` — used by KokoroApi/FlorenceApi-style internal callers.
-- `?api_key=<key>` — query param fallback for tools that can't set headers.
+- **Lupira services:** an Authentik client-credentials token with audience `lupira-gpt` from a client in
+  `Auth:Service:AllowedClients` (`Auth__Service__Authority`, `Auth__Service__Audience`, `Auth__Service__AllowedClients__N`).
+- **Third-party OpenAI-compatible clients:** an API key from `Auth__ApiKeys__N__Key` / `Auth__ApiKeys__N__Name`,
+  matched in constant time. `X-API-Key: <key>` and `?api_key=<key>` are accepted for tools that can't set the
+  Authorization header.
 
-Configure keys via `Auth__ApiKeys__N__Key` / `Auth__ApiKeys__N__Name` env vars
-or `appsettings.json`.
+A three-segment bearer is validated as a JWT; anything else as an API key. Rate limits are per caller (client id or
+key name): `RateLimit__RequestsPerMinute`, overridden per caller by `RateLimit__Clients__<id>`.
 
 ## Local quickstart
 

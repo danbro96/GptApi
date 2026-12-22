@@ -1,7 +1,9 @@
+# syntax=docker/dockerfile:1
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
 WORKDIR /src
+COPY nuget.config Directory.Build.props ./
 COPY src/GptApi/GptApi.csproj src/GptApi/
-RUN dotnet restore src/GptApi/GptApi.csproj
+RUN --mount=type=secret,id=packages_token,env=PACKAGES_TOKEN dotnet restore src/GptApi/GptApi.csproj
 COPY src/GptApi/ src/GptApi/
 RUN dotnet publish src/GptApi/GptApi.csproj -c Release -o /out --no-restore
 

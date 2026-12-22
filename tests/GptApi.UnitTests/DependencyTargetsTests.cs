@@ -1,5 +1,6 @@
 using GptApi.Dependencies;
 using GptApi.Services;
+using Lupira.Depz;
 using Xunit;
 
 namespace GptApi.UnitTests;

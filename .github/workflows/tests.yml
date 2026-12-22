@@ -11,6 +11,7 @@ on:
 env:
   SOLUTION: GptApi.slnx
   INTEGRATION_PROJECT: tests/GptApi.IntegrationTests
+  PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
 
 jobs:
   unit:

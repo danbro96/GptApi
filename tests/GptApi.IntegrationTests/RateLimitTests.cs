@@ -1,28 +1,24 @@
 using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
 using Xunit;
 
 namespace GptApi.IntegrationTests;
 
 /// <summary>
-/// The rate limiter is partitioned per API key and sized from each key's own RequestsPerMinute, so
-/// a busy consumer hits its own ceiling without affecting another key's budget.
+/// The rate limiter is partitioned per caller and sized from <c>RateLimit:Clients</c>, so a busy
+/// consumer hits its own ceiling without affecting another key's budget.
 /// </summary>
 public sealed class RateLimitTests
 {
     private static WebApplicationFactory<Program> Factory() =>
-        new GptApiTestFactory().WithWebHostBuilder(b => b.ConfigureAppConfiguration((_, cfg) =>
-            cfg.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Auth:ApiKeys:0:Key"] = "keyA",
-                ["Auth:ApiKeys:0:Name"] = "alpha",
-                ["Auth:ApiKeys:0:RequestsPerMinute"] = "1",
-                ["Auth:ApiKeys:1:Key"] = "keyB",
-                ["Auth:ApiKeys:1:Name"] = "beta",
-                ["Auth:ApiKeys:1:RequestsPerMinute"] = "1",
-            })));
+        new GptApiTestFactory().WithWebHostBuilder(b => b
+            .UseSetting("Auth:ApiKeys:0:Key", "keyA")
+            .UseSetting("Auth:ApiKeys:0:Name", "alpha")
+            .UseSetting("Auth:ApiKeys:1:Key", "keyB")
+            .UseSetting("Auth:ApiKeys:1:Name", "beta")
+            .UseSetting("RateLimit:Clients:alpha", "1")
+            .UseSetting("RateLimit:Clients:beta", "1"));
 
     [Fact]
     public async Task Rate_limit_is_enforced_independently_per_key()
